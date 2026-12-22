@@ -6,7 +6,25 @@ import {api} from './api.mjs'
 import {auth} from './auth.mjs'
 const prod=!!(process.env.RENDER||process.env.NODE_ENV==='production')
 if(prod&&!process.env.DATABASE_URL)throw Error('Set DATABASE_URL before deployment')
-const client=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,max:5}):new (await import('@electric-sql/pglite')).PGlite('./.local-data')
+async function postgres(connectionString){
+ const url=new URL(connectionString)
+ if(!url.hostname.endsWith('.pooler.supabase.com'))return new Pool({connectionString,max:5})
+ const response=await fetch('https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt',{signal:AbortSignal.timeout(15000)})
+ if(!response.ok)throw Error('Supabase CA download failed: '+response.status)
+ const ca=await response.text()
+ if(!ca.includes('BEGIN CERTIFICATE'))throw Error('Invalid Supabase CA')
+ url.searchParams.delete('sslmode')
+ const host=url.hostname
+ for(const candidate of new Set([host,host.replace(/^aws-1-/,'aws-0-'),host.replace(/^aws-1-/,'aws-2-')])){
+   url.hostname=candidate
+   const pool=new Pool({connectionString:url.href,max:5,ssl:{ca,rejectUnauthorized:true},connectionTimeoutMillis:10000})
+   pool.on('error',e=>console.error('Pool error',e.code))
+   try{await pool.query('SELECT 1');return pool}
+   catch(e){await pool.end();if(!/tenant or user not found|tenant not found/i.test(e.message))throw e}
+ }
+ throw Error('Supabase project not found on regional pooler')
+}
+const client=process.env.DATABASE_URL?await postgres(process.env.DATABASE_URL):new (await import('@electric-sql/pglite')).PGlite('./.local-data')
 const db=await connect(client)
 const html=readFileSync(new URL('./index.html',import.meta.url))
 const port=Number(process.env.PORT||3000)
