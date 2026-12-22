@@ -125,7 +125,7 @@ export async function api(req,db){
  check(raw.length<5000)
  const {op,id,name,cls,title,teach,want,cat,min,body,room,give,learn,exchange}=JSON.parse(raw)
  for(let i=0;i<5;i++){
- const row=await db.prepare("SELECT * FROM school WHERE id=2").first()
+ const row=await db.prepare("SELECT * FROM skillswap.school WHERE id=2").first()
  const state=row?JSON.parse(row.data):{users:[],offers:[],rooms:[]}
  const {users,offers,rooms}=state
  let me=users.find(u=>u.uid===uid)
@@ -150,7 +150,7 @@ export async function api(req,db){
  else if(op==="read"){
  const visible=u=>!me.blocked.includes(u.k)&&!u.blocked.includes(me.k)
  const chat=myRooms().find(r=>r.id===room)
- const messages=chat?(await db.prepare("SELECT * FROM messages WHERE room=? ORDER BY id DESC LIMIT 100").bind(room).all()).results.reverse():[]
+ const messages=chat?(await db.prepare("SELECT * FROM skillswap.messages WHERE room=? ORDER BY id DESC LIMIT 100").bind(room).all()).results.reverse():[]
  const requests=rooms.filter(r=>r.status==="seek"&&r.people[0]!==me.k&&visible(user(r.people[0]))).map(({id,title,cost,people})=>({id,title,cost,owner:people[0]}))
  return reply({catalog,give:me.give||[],learn:me.learn||[],interests:interests.filter(o=>visible(user(o.owner))),subjects,requests,me:me.k,bal:me.bal,blocked:me.blocked,users:users.map(({k,name,cls,taught})=>({k,name,cls,taught})),offers:offers.filter(o=>visible(user(o.owner))),rooms:myRooms(),messages})
  }else if(op==="topic"){
@@ -219,14 +219,14 @@ export async function api(req,db){
  }
  }else if(op==="send"){
  check(r.status==="live")
- const result=await db.prepare("INSERT INTO messages(room,sender,body,time) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM school WHERE id=2 AND rev=?)").bind(id,me.k,field(body,600),Date.now(),row.rev).run()
+ const result=await db.prepare("INSERT INTO skillswap.messages(room,sender,body,time) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM skillswap.school WHERE id=2 AND rev=?)").bind(id,me.k,field(body,600),Date.now(),row.rev).run()
  if(result.meta.changes)return reply({ok:true})
  continue
  }else check(false)
  }}
  // Commit the reservation and all related balance changes together.
  const data=JSON.stringify(state)
- const result=await (row?db.prepare("UPDATE school SET data=?,rev=rev+1 WHERE id=2 AND rev=?").bind(data,row.rev):db.prepare("INSERT INTO school VALUES(2,1,?) ON CONFLICT DO NOTHING").bind(data)).run()
+ const result=await (row?db.prepare("UPDATE skillswap.school SET data=?,rev=rev+1 WHERE id=2 AND rev=?").bind(data,row.rev):db.prepare("INSERT INTO skillswap.school VALUES(2,1,?) ON CONFLICT DO NOTHING").bind(data)).run()
  if(result.meta.changes)return reply({ok:true,opened})
  }
  return reply({error:"Данные изменились. Повтори действие."},409)
