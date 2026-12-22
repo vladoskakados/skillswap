@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,"><title>СкиллСвоп</title>
+<style>
+:root{--accent:#6041eb;--bg:#f4f3fc;--text:#211e39;--muted:#67647c;--line:#dfddec;--card:white;--field:#f9f9fe;--shadow:0 12px 40px #2c1e690c;--ink:#5434ce;--soft:#ece8ff;color-scheme:light}
+:root[data-theme=dark]{--bg:#151423;--text:#f7f5ff;--muted:#bcb9d4;--line:#403d56;--card:#242237;--field:#1b192c;--ink:#b8aaff;--soft:#363052;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:var(--bg);font:16px/1.5 system-ui,sans-serif;transition:background .3s,color .3s}
+button,input,select{font:inherit;color:inherit}button{border:none;cursor:pointer;transition:transform .19s,background .25s,box-shadow .25s}button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid #ab99ff;outline-offset:3px}
+[hidden]{display:none!important}
+header,.row,.brand,.bal,.lb,.step,.btn,.tab,.tabs,.chip,.perk{display:flex;align-items:center;gap:12px}
+header{margin:0 auto;width:min(1080px,91%);height:90px;justify-content:space-between}
+.brand{font-size:25px;letter-spacing:-1px;font-weight:850;gap:9px}
+.logo,.tg,.av,.num{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;flex-shrink:0}
+.logo,.num{background:var(--accent);color:white}.tg,.chip,.av{background:var(--card);border:1px solid var(--line)}
+svg.icon{width:22px;height:22px;flex:none}.logo svg.icon{width:29px;height:29px}
+#setup{width:min(1000px,91%);margin:clamp(12px,calc(45vh - 321px),110px) auto 40px;background:var(--card);box-shadow:0 24px 80px #32267716;border-radius:36px;padding:12px;display:grid;grid-template-columns:1fr 1fr;animation:arrive .55s both}
+.hero,.poster{isolation:isolate;position:relative;overflow:hidden;border-radius:27px;color:white;background:linear-gradient(125deg,#5431dc,#8160ff)}
+.hero:before,.poster:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:35px 35px;z-index:-1;mask-image:linear-gradient(145deg,#0003,#000)}
+.poster{display:flex;flex-direction:column;padding:38px 36px 0;justify-content:space-between}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.04em;line-height:1.13}
+h1{font-size:clamp(36px,4.1vw,48px);font-weight:820}h1 span{color:#d5ff86}
+.poster p{max-width:330px;margin-top:16px;font-size:17px}
+.art{display:block;width:calc(100% + 72px);margin:22px -36px 0}
+#profile{align-self:center;padding:35px clamp(25px,4vw,55px)}h2{font-size:32px}
+.perk{background:var(--soft);color:var(--ink);font-weight:700;font-size:14px;width:fit-content;padding:7px 13px;border-radius:24px;gap:7px;margin:17px 0 26px}
+label{display:block;font-weight:650;font-size:15px;margin-top:18px}label span{font-size:14px;color:var(--muted);font-weight:400}
+input,select{margin:7px 0 0;display:block;background:var(--field);border:1.5px solid var(--line);border-radius:15px;padding:14px 15px;width:100%;font-size:16px;font-weight:400;transition:.23s}
+input:focus,select:focus{outline:none;border-color:#8160ff;box-shadow:0 0 0 4px #7851ff18}
+.m,.empty,details p{font-size:15px;color:var(--muted);margin:8px 0 16px}
+#profile p{display:flex;gap:9px;margin:20px 0 26px;font-size:14px}
+.btn,.chip{display:inline-flex;justify-content:center;border-radius:15px;font-weight:650;margin:5px 5px 0 0;max-width:100%;overflow-wrap:anywhere}
+.btn{padding:13px 22px;background:var(--accent);color:white;box-shadow:0 5px 12px #5039d622}
+#profile .btn,#offer .btn{width:100%;min-height:54px;margin:0}#offer .btn{margin-top:24px}
+#back{width:100%}.btn svg,.tg svg,.logo svg{transition:transform .36s}
+.chip{padding:10px 15px;border-radius:30px;font-size:14px}
+.chip.on,.tab.on{background:var(--soft);color:var(--ink);border-color:transparent}
+.wrap{max-width:930px;margin:auto;padding:8px 20px 130px}
+.hero{padding:27px 32px;margin-bottom:26px}.hero h2{font-size:26px}.hero .art{position:absolute;width:220px;right:12px;bottom:-6px;margin:0}
+.bal{margin-top:8px;gap:6px;align-items:baseline}.bal b{display:inline-block;font-size:36px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tabs{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:1px solid var(--line);background:var(--card);padding:7px;box-shadow:0 8px 42px #211d5330;border-radius:25px;z-index:5;width:min(600px,96%);gap:3px}
+.tab{flex:1;background:transparent;color:var(--muted);justify-content:center;font-size:14px;font-weight:650;flex-direction:column;gap:4px;padding:9px 0;border-radius:19px}
+.tab.on svg{animation:hop .43s both}
+#q{background:var(--card);margin:0}.chips{display:flex;overflow:auto;padding:8px 0 16px}.chips .chip{flex:none}
+.card,details,.cert,.empty{background:var(--card);border:1px solid var(--line);border-radius:23px;padding:22px;box-shadow:var(--shadow);margin-bottom:14px;overflow-wrap:anywhere}
+#list,#mylist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#list .card,#mylist .card{margin:0}#list .card:only-child,#mylist .empty{grid-column:1/-1}
+h3{font-size:22px;margin:22px 0 16px}.card h3:first-child{margin-top:0}
+.row>*{min-width:0}.row .m{margin:4px 0}.pill,.lb span{margin-left:auto;font-size:14px;white-space:nowrap;font-weight:700;color:var(--ink)}
+.pill,.want,.av{background:var(--soft);padding:6px 10px;border-radius:13px}.av{font-size:22px}.want{margin:18px 0;padding:12px 14px}
+#chat,#how,#mine,#chain{max-width:680px;margin:auto}.step{align-items:flex-start}.step .m{margin-bottom:0}.t,.big,summary{font-weight:700}summary{cursor:pointer}
+.lb{padding:12px 0;border-bottom:1px solid var(--line)}.cert{text-align:center}.cert b{display:block;font-size:26px}
+.msg{width:fit-content;max-width:85%;overflow-wrap:anywhere;white-space:pre-wrap;padding:10px 16px;border-radius:18px 18px 18px 5px;margin:10px 0;background:var(--card)}
+.msg.me{background:var(--accent);color:white;margin-left:auto;border-radius:18px 18px 5px 18px}.msg small{display:block;opacity:.8}
+#send{margin:10px 0}#send .btn{flex:none;margin:0}#mi{margin:0}
+#notice:not(:empty){text-align:center;padding:18px}.toast{position:fixed;bottom:120px;left:50%;transform:translate(-50%,20px);padding:12px 20px;background:var(--text);color:var(--card);border-radius:18px;opacity:0;pointer-events:none;transition:.3s;z-index:9}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+@keyframes hop{40%{transform:translateY(-4px) rotate(-8deg) scale(1.13)}}
+@keyframes bob{50%{transform:translateY(-9px) rotate(-2deg)}}
+@keyframes blink{0%,43%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes shine{50%{transform:rotate(22deg) scale(.67);opacity:.7}}
+@keyframes dash{0%,8%{stroke-dashoffset:172}45%,100%{stroke-dashoffset:0}}
+.float,.blink,.spark{transform-box:fill-box;transform-origin:center}
+.float{animation:bob 3.6s ease-in-out infinite}.two{animation-delay:-1.3s}.blink{animation:blink 4.7s infinite}.two .blink{animation-delay:-2s}
+.spark{animation:shine 2.4s ease-in-out infinite}.swoop{stroke-dasharray:172;animation:dash 4.8s infinite}
+.wrap>div:not(.tabs),details[open] p{animation:arrive .32s ease-out both}
+@media(hover:hover){.btn:hover{transform:translateY(-2px);background:#4f32d2;box-shadow:0 9px 24px #6041eb40}.btn:hover svg{transform:translateX(5px)}.tg:hover svg{transform:rotate(40deg)}.brand:hover svg{transform:rotate(180deg)}.chip:hover,.tab:hover{color:var(--ink);background:var(--soft)}}
+@media(max-width:780px){
+header{height:68px}.brand{font-size:21px}.logo,.tg{width:39px;height:39px;border-radius:13px}
+#setup{max-width:510px;display:block;margin:6px auto 24px;padding:7px;border-radius:26px}
+.poster{border-radius:21px;padding:22px 18px 18px;min-height:145px;justify-content:center}
+.poster p{font-size:14px;width:55%;margin-top:10px}.poster h1{font-size:clamp(23px,6.1vw,32px)}
+.poster .art{position:absolute;width:49%;bottom:4px;right:0;margin:0}
+#profile{padding:24px 16px 16px}h2{font-size:26px}.perk{margin:12px 0 16px}label{margin-top:14px}
+#profile p{margin:16px 0 20px}.wrap{padding:6px 14px 120px}.hero{padding:18px;margin-bottom:16px}.hero .art{width:41%;right:0;bottom:2px}.hero h2{font-size:19px}.bal{font-size:14px;display:block}.bal b{display:block;font-size:30px}
+#list,#mylist{grid-template-columns:1fr}.tab{font-size:12px}.card{padding:17px}.chip{padding:10px 12px}.pill{font-size:13px}.row{gap:8px}#send .btn{padding-inline:13px}
+}
+@media(max-width:370px){.poster .art{width:44%}.poster p{font-size:13px}.tab{font-size:11px}.bal{max-width:60%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:fixed;inset:10% 5% auto}}
+
+#lesson{padding:clamp(16px,3vw,26px);margin-bottom:20px}
+#lesson h3{margin:0 0 8px}#lesson .m{max-width:620px}
+#subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#subjects button{display:flex;align-items:center;text-align:left;background:var(--field);border-radius:16px;border:1.5px solid var(--line);font-size:15px;font-weight:650;gap:10px;padding:12px;line-height:1.25}
+#subjects button[aria-pressed=true]{border-color:var(--accent);background:var(--soft);color:var(--ink)}
+#subjects i{font-style:normal;display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;color:#312350;background:var(--tint);font-size:17px;font-weight:800}
+.pick{display:grid;grid-template-columns:1.35fr 1fr auto;align-items:end;gap:12px}
+.pick .btn{min-height:54px;margin:0}.pick label{min-width:0}.pick select{height:54px;padding:0 12px;text-overflow:ellipsis}
+#mineReq .card,#wanted .card{padding:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#mineReq .m,#wanted .m{margin:2px 0}
+#mineReq button,#wanted button{margin:0}
+#feed .chips{flex-wrap:wrap;gap:5px}#feed .chips .chip{margin:0}
+#subjects button:hover{border-color:var(--accent)}
+#subjects button:active i{transform:rotate(-8deg)}
+.hero h2,.bal{position:relative;z-index:1;max-width:65%}
+@media(max-width:780px){
+#subjects{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#subjects button{padding:10px 6px;gap:6px;font-size:clamp(12px,3.4vw,15px)}
+#subjects i{width:26px;height:30px;font-size:14px;border-radius:9px}
+.pick{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.pick label{font-size:14px}.pick select{padding:0 6px;height:48px}.pick .btn{grid-column:1/-1;min-height:48px}
+.hero .bal{display:flex;flex-wrap:wrap;align-items:baseline}.bal b{display:inline}
+.tabs{padding:5px}.tab{min-width:0}.row .av{width:36px;height:36px}.row .pill{flex:none}
+.poster .art{width:45%}.poster p{width:58%}
+}
+@media(max-width:380px){#subjects button{flex-direction:column;justify-content:center;text-align:center;padding:8px 0}#lesson{padding:12px}.pick{grid-template-columns:1fr}.pick label{margin:0}.pick{margin-top:12px}.hero .art{width:38%}}
+
+#setup .poster{justify-content:center;gap:26px}
+#profile{padding:24px clamp(20px,3vw,40px)}
+#profile label{margin-top:13px}
+#profile input,#profile select{padding:11px 12px}
+#profile .perk{margin:12px 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags button{font-size:14px;padding:6px 12px;background:var(--soft);color:var(--ink)}
+#goals h3{margin:0 0 14px}
+#goals .route{display:flex;align-items:center;gap:16px;margin:12px 0;flex-wrap:wrap}
+.route div{flex:1;min-width:110px}
+.route small{font-size:14px;display:block;color:var(--muted)}
+.route strong{color:var(--ink);font-size:19px}
+#direct .card b,#chain .card b{color:var(--ink)}
+#direct .card{line-height:1.75}
+#other{padding:16px 20px;margin-top:22px}
+#other #lesson{border:0;box-shadow:none;padding:0;margin:16px 0 0}
+#other summary{color:var(--ink)}
+@media(max-width:780px){#setup .poster{gap:0}#profile{padding:20px 14px}.route strong{font-size:16px}#other{padding:14px}#other #subjects button{flex-direction:column;text-align:center;padding:8px 0}}
+
+#list .topic{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+#list .topic .row{width:100%}
+#list .topic .want{margin:0;width:100%;font-size:14px}
+#list .topic .btn{margin-top:auto}
+#list .topic .av{background:var(--tile);font-size:25px}
+#booking{border:1px solid var(--line);border-radius:24px;padding:24px;background:var(--card);color:var(--text);width:min(440px,93vw);box-shadow:var(--shadow)}
+#booking[open]{animation:arrive .22s both}
+#booking::backdrop{background:#15102380;backdrop-filter:blur(4px)}
+#booking h3{margin-top:0}
+#payment{margin-bottom:14px}
+@media(max-width:420px){#list .row{flex-wrap:wrap}#list .row>div:nth-child(2){flex:1;min-width:125px}#list .topic .btn{width:100%}}
+
+#join{align-self:center;padding:clamp(20px,4vw,48px)}
+#join p{margin:18px 0;line-height:1.55}
+#join a,.signout{text-decoration:none}
+#join .btn{width:100%;margin:12px 0}
+#invite{margin-left:auto;font-size:14px}
+#inviteBox input{font-size:14px}
+#inviteBox .btn{margin-bottom:6px}
+#inviteBox{margin-top:16px}
+#inviteBox h3{margin-top:0}
+.signout{color:var(--ink);font-weight:600;display:inline-block;margin-top:16px}
+header{gap:8px}
+@media(max-width:550px){#invite{padding:10px;font-size:13px;margin-right:0}#invite span{display:none}.brand{font-size:18px;gap:6px}.logo,.tg{width:35px;height:35px}}
+#join .chip{width:100%;margin:0}#join .m{font-size:14px;margin:10px 0}
+#authError{font-size:14px;color:var(--ink);font-weight:700}
+#join button:disabled{opacity:.6}
+</style>
+</head>
+<body><header><div class="brand"><div class="logo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg></div>СкиллСвоп</div><button class="chip" hidden id="invite">Пригласить<span>друзей</span></button><button id="tg" class="tg" aria-label="Сменить тему"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9 9 9 0 0 0 9 9M12 3v18M15 5v14M18 7v10"/></svg></button></header><noscript>Для работы нужен JavaScript.</noscript><div id="notice" role="status">Загружаем СкиллСвоп…</div><main hidden>
+<div class="wrap">
+<div class="hero"><h2 id="heading">Лента навыков</h2><div class="bal">Твой баланс <b id="bal">…</b> мин</div><svg class="art" viewBox="0 0 480 280" fill="none" aria-hidden="true">
+<ellipse cx="145" cy="247" rx="90" ry="10" fill="#331DA0" opacity=".42"/><ellipse cx="342" cy="246" rx="78" ry="10" fill="#331DA0" opacity=".42"/>
+<g stroke="#211938" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g class="float">
+<path d="M92 152Q40 144 42 100M183 163Q224 170 243 128" stroke="#201738" stroke-width="8"/>
+<path d="M114 192L104 226L81 230Q78 241 115 237L130 199M166 201L183 232L206 230Q210 240 173 241L154 210" fill="#211938"/>
+<g transform="rotate(-10 133 138)">
+<path d="M128 72C149 23 199 44 191 87C245 72 257 129 214 143C261 171 226 216 185 193C185 244 124 241 122 199C78 236 42 192 76 157C18 151 36 92 85 105C52 66 105 27 128 72Z" fill="#FDC742"/>
+<g class="blink" fill="#211938" stroke="none"><ellipse cx="132" cy="125" rx="7" ry="13"/><ellipse cx="169" cy="125" rx="7" ry="13"/></g>
+<path d="M133 149Q148 172 169 148"/><path stroke="#FF855B" stroke-width="10" d="M108 144h9M182 144h9"/>
+<path d="M62 136C33 18 201 1 217 119" stroke-width="15"/>
+<path d="M62 136C33 18 201 1 217 119" stroke="#FDF9F1" stroke-width="6"/>
+<rect x="41" y="115" width="36" height="55" rx="16" fill="#FB8EC5"/><rect x="207" y="109" width="27" height="47" rx="12" fill="#FB8EC5"/>
+</g></g>
+<g class="float two">
+<path d="M316 192L300 230L280 229Q273 241 310 240L333 197M364 194L377 231L398 226Q409 238 367 241L349 203" fill="#211938"/>
+<path d="M300 168Q262 163 249 127M394 163Q440 169 446 127" stroke-width="8"/>
+<g transform="rotate(9 343 160)">
+<rect x="271" y="94" width="139" height="119" rx="37" fill="#FF97C6"/>
+<path d="M334 100L258 91L334 52L425 73L368 98" fill="#A9F6DB"/>
+<path d="M295 105V87L374 79L381 109Q339 97 295 105Z" fill="#A9F6DB"/>
+<path d="M416 77V110"/><circle cx="416" cy="115" r="6" fill="#FFC94A"/>
+<g class="blink"><circle cx="306" cy="143" r="20" fill="#FFFCF1"/><circle cx="355" cy="143" r="20" fill="#FFFCF1"/><path d="M326 142Q330 137 335 142M375 143L405 137"/><g fill="#211938"><ellipse cx="302" cy="144" rx="3" ry="7"/><ellipse cx="351" cy="144" rx="3" ry="7"/></g></g>
+<path d="M319 174Q332 186 345 174"/>
+</g></g>
+<path class="spark" fill="#D5FF86" stroke="none" d="M247 75Q250 103 274 105Q250 109 247 133Q243 109 220 105Q244 102 247 75Z"/>
+<g stroke="#fff" stroke-width="4"><path class="spark" d="M45 37v26M32 50h26M431 191v22M420 202h22"/><path class="swoop" d="M195 27Q245 1 298 32L278 35M298 32L290 12"/></g>
+</g></svg>
+</div>  <div class="tabs">
+    <button class="tab on" data-t="feed"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg>Лента</button>
+    <button class="tab" data-t="chain"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>Обмен</button>
+    <button class="tab" data-t="chat"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18l-2 3V7q0-4 4-4h10q4 0 4 4v7q0 4-4 4zM8 9h8M8 13h5"/></svg>Чаты</button>
+    <button class="tab" data-t="mine"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-7 8-7t8 7"/></svg>Мои</button>
+    <button class="tab" data-t="how"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3l-1 1v1M12 17v.2"/></svg>Помощь</button>
+  </div>
+  <div id="feed">
+    <div id="goals"></div><div id="direct"></div>
+    <div id="mineReq"></div><div id="wanted"></div>
+    <h3>Каталог занятий</h3>
+    <input id="q" type="search" placeholder="Поиск по навыку или имени">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+<dialog id="booking" aria-labelledby="bookTitle">
+<h3 id="bookTitle"></h3>
+<p class="m" id="bookTime"></p>
+<form id="bookForm">
+<label>Что предложишь взамен?<select name="exchange" id="payment"></select></label>
+<p class="m" id="conditions"></p>
+<button class="btn">Оставить заявку</button>
+<button type="button" class="chip" data-op="close">Отмена</button>
+</form></dialog><details id="other"><summary>Выбрать другую тему или длительность</summary>    <form class="card" id="lesson">
+
+      <p class="m">Выбери тему и длительность. Когда наставник откликнется, подтверди занятие в чатах. Только тогда мы зарезервируем минуты.</p>
+      <div id="subjects" role="group" aria-label="Быстрый выбор темы"></div>
+      <div class="pick">
+      <label>Все темы<select id="pickSubject" name="title" required><option value="">Выбери тему</option></select></label>
+      <label>Длительность<select name="min"><option value="15">15 минут</option><option value="30" selected>30 минут</option><option value="45">45 минут</option><option value="60">60 минут</option></select></label>
+      <button class="btn" id="enroll">Записаться</button></div>
+    </form>
+</details>
+  </div>
+  <div id="chain" hidden></div><div id="chat" hidden></div>
+  <div id="how" hidden>
+    <div class="card"><div class="big">Минута за минуту. Учись и делись знаниями без денег.</div></div>
+    <h3>Как это работает</h3>
+    <div class="card step"><div class="num">1</div><div><div class="t">Выбери, чему хочешь научиться</div><div class="m">В профиле отметь, чему можешь научить и что хочешь освоить. В ленте появятся подходящие обмены.</div></div></div>
+    <div class="card step"><div class="num">2</div><div><div class="t">Запишись на обмен</div><div class="m">При взаимном обмене минуты остаются на балансе. Для отдельных занятий у тебя есть 60 стартовых минут.</div></div></div>
+    <div class="card step"><div class="num">3</div><div><div class="t">Подтверди заявку</div><div class="m">Когда все участники примут заявку, откроется чат. Договоритесь о времени. При отмене резерв вернётся ученику.</div></div></div>
+    <div class="card step"><div class="num">4</div><div><div class="t">Учи сам — и зарабатывай минуты</div><div class="m">Опубликуй свой навык во вкладке «Мои». После занятия оба участника подтверждают его в чате. Тогда наставник получает минуты.</div></div></div>
+    <details><summary>Как работают цепочки?</summary><p>Выбери навыки в профиле. Если они совпадут с целями других участников, можно устроить обмен вдвоём или втроём. Такие встречи проходят без списания и начисления минут.</p></details>
+<details><summary>Что видят другие?</summary><p>Участники видят псевдоним, группу, интересы, предложения и статистику. Сообщения доступны участникам чата. Не отправляй личные контакты. Блокировка отменяет общие активные заявки и закрывает переписку для новых сообщений.</p></details>
+</div>
+<div id="mine" hidden><div id="prof"></div>
+<div class="card" id="inviteBox"><h3>Пригласить друзей</h3>
+<p id="inviteInfo" class="m">Отправь ссылку друзьям. Каждый создаёт свой аккаунт в СкиллСвопе и выбирает навыки.</p>
+<label>Ссылка на сайт<input id="joinUrl" readonly></label>
+<button class="btn" id="copyLink">Скопировать ссылку</button>
+<button class="chip" id="shareLink">Поделиться</button>
+<br><button class="chip" data-op="logout">Выйти из аккаунта</button></div>
+<form id="offer" class="card"><h3>Предложить навык</h3>
+<label>Тема занятия<input name="title" maxlength="60" required placeholder="Например, монтаж в CapCut"></label>
+<label>Категория<select name="cat"></select></label>
+<label>Чему учишь<select name="teach"></select></label>
+<label>Чему хочешь научиться<select name="want"></select></label>
+<label>Длительность<select name="min"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></label>
+<button class="btn">Опубликовать</button></form>
+<h3>Мои предложения</h3><div id="mylist"></div><div id="extra"></div></div></div></main>
+<section id="setup" hidden>
+<div class="poster"><div><h1>Делись тем,<br>что <span>умеешь.</span></h1><p>Ты помогаешь с английским, а взамен учишься играть на гитаре. Найди свою пару для обмена.</p></div><svg class="art" viewBox="0 0 480 280" fill="none" aria-hidden="true">
+<ellipse cx="145" cy="247" rx="90" ry="10" fill="#331DA0" opacity=".42"/><ellipse cx="342" cy="246" rx="78" ry="10" fill="#331DA0" opacity=".42"/>
+<g stroke="#211938" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g class="float">
+<path d="M92 152Q40 144 42 100M183 163Q224 170 243 128" stroke="#201738" stroke-width="8"/>
+<path d="M114 192L104 226L81 230Q78 241 115 237L130 199M166 201L183 232L206 230Q210 240 173 241L154 210" fill="#211938"/>
+<g transform="rotate(-10 133 138)">
+<path d="M128 72C149 23 199 44 191 87C245 72 257 129 214 143C261 171 226 216 185 193C185 244 124 241 122 199C78 236 42 192 76 157C18 151 36 92 85 105C52 66 105 27 128 72Z" fill="#FDC742"/>
+<g class="blink" fill="#211938" stroke="none"><ellipse cx="132" cy="125" rx="7" ry="13"/><ellipse cx="169" cy="125" rx="7" ry="13"/></g>
+<path d="M133 149Q148 172 169 148"/><path stroke="#FF855B" stroke-width="10" d="M108 144h9M182 144h9"/>
+<path d="M62 136C33 18 201 1 217 119" stroke-width="15"/>
+<path d="M62 136C33 18 201 1 217 119" stroke="#FDF9F1" stroke-width="6"/>
+<rect x="41" y="115" width="36" height="55" rx="16" fill="#FB8EC5"/><rect x="207" y="109" width="27" height="47" rx="12" fill="#FB8EC5"/>
+</g></g>
+<g class="float two">
+<path d="M316 192L300 230L280 229Q273 241 310 240L333 197M364 194L377 231L398 226Q409 238 367 241L349 203" fill="#211938"/>
+<path d="M300 168Q262 163 249 127M394 163Q440 169 446 127" stroke-width="8"/>
+<g transform="rotate(9 343 160)">
+<rect x="271" y="94" width="139" height="119" rx="37" fill="#FF97C6"/>
+<path d="M334 100L258 91L334 52L425 73L368 98" fill="#A9F6DB"/>
+<path d="M295 105V87L374 79L381 109Q339 97 295 105Z" fill="#A9F6DB"/>
+<path d="M416 77V110"/><circle cx="416" cy="115" r="6" fill="#FFC94A"/>
+<g class="blink"><circle cx="306" cy="143" r="20" fill="#FFFCF1"/><circle cx="355" cy="143" r="20" fill="#FFFCF1"/><path d="M326 142Q330 137 335 142M375 143L405 137"/><g fill="#211938"><ellipse cx="302" cy="144" rx="3" ry="7"/><ellipse cx="351" cy="144" rx="3" ry="7"/></g></g>
+<path d="M319 174Q332 186 345 174"/>
+</g></g>
+<path class="spark" fill="#D5FF86" stroke="none" d="M247 75Q250 103 274 105Q250 109 247 133Q243 109 220 105Q244 102 247 75Z"/>
+<g stroke="#fff" stroke-width="4"><path class="spark" d="M45 37v26M32 50h26M431 191v22M420 202h22"/><path class="swoop" d="M195 27Q245 1 298 32L278 35M298 32L290 12"/></g>
+</g></svg>
+</div>
+<form id="join" hidden><h2 id="authTitle">Создай аккаунт</h2>
+<p class="m">Найди друзей для обмена навыками и договорись о занятии в чате.</p>
+<label>Логин<input name="login" required minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Например, guitar_rock"></label>
+<div class="m">Буквы, цифры, дефис или подчёркивание. Логин видишь только ты.</div>
+<label>Пароль<input id="pass" type="password" name="password" required minlength="10" maxlength="128" autocomplete="new-password" placeholder="Минимум 10 символов"></label>
+<p class="m" id="remember">Сохрани пароль в менеджере паролей. Восстановление по почте пока недоступно.</p>
+<div id="authError" role="alert"></div>
+<button class="btn" id="authSubmit">Зарегистрироваться →</button>
+<button type="button" class="chip" id="toggleMode">Уже есть аккаунт? Войти</button></form>
+<form id="profile"><h2 id="profileTitle">Создай профиль</h2>
+<div class="perk" id="perk"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"/></svg>60 минут в подарок на старте</div>
+<label>Псевдоним<input name="name" required maxlength="24" placeholder="Как тебя называть?"></label>
+<label>Класс или группа <span>· необязательно</span><input name="cls" maxlength="10" placeholder="Например, 10Б"></label>
+<div class="goals">
+<label>Чем увлекаешься и можешь поделиться?<select id="give"></select></label><div id="giveTags" class="tags"></div>
+<label>Чему хочешь научиться?<select id="learn"></select></label><div id="learnTags" class="tags"></div>
+</div>
+<p class="m"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM9 12l2 2 4-5"/></svg><span>Эти данные увидят участники. Не указывай фамилию, школу, адрес и телефон.</span></p>
+<button class="btn"><span id="saveLabel">Подобрать обмен</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><button type="button" class="chip" id="back">Назад</button><button type="button" class="chip" data-op="logout">Выйти из аккаунта</button></form></section>
+<div class="toast" id="toast" role="status"></div>
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var el=$("toast");el.textContent=t;el.className="toast show";clearTimeout(toast.h);toast.h=setTimeout(function(){el.className="toast"},2200)}
+const main=document.querySelector('main'),cats=['Учёба','ЕГЭ/ОГЭ','Творчество','IT','Языки','Спорт','Другое']
+const skills='Монтаж,Python,Гитара,Английский,Геометрия,Шахматы,Плавание,Фото,Рисование,Японский,Музыка,Математика,Русский язык,Химия,Физика,Программирование,Дизайн,Биология,История,Литература,Информатика,Спорт'.split(',')
+skills.push('Алгебра','География','Обществознание','Немецкий язык','Французский язык','Окружающий мир','Биты','Верстка сайта')
+for(let key of ['teach','want','cat'])$('offer').elements[key].innerHTML=(key==='cat'?cats:skills).map(t=>'<option>'+t+'</option>').join('')
+$('offer').elements.want.selectedIndex=1
+let S,tab='feed',cur='',cat='Все',busy=false,seq=0
+const nameOf=k=>esc(S.users.find(u=>u.k===k).name)
+const btn=(op,id,label,cls='btn')=>`<button type="button" class="${cls}" data-op="${op}" data-id="${id}">${label}</button>`
+const box=h=>'<div class="card">'+h+'</div>'
+const empty=h=>'<div class="empty">'+h+'</div>'
+const active=r=>['seek','live','wait'].includes(r.status)
+let choices={give:[],learn:[]}
+function drawChoices(){
+ for(const key of ['give','learn']){
+ const items=choices[key]
+ const menu=$(key)
+ menu.replaceChildren(new Option(items.length?'Добавить ещё':'Выбери навык',''))
+ for(const x of skills)if(!choices.give.includes(x)&&!choices.learn.includes(x))menu.add(new Option(x,x))
+ menu.hidden=items.length>=4
+ $(key+'Tags').innerHTML=items.map((x,i)=>btn('untag',key+'-'+i,esc(x)+' ×','chip')).join('')
+ menu.onchange=()=>{if(menu.value){items.push(menu.value);drawChoices()}}
+ }
+}
+drawChoices()
+function currentRequest(){
+ return S.rooms.find(r=>r.subject&&active(r)&&r.people[0]===S.me&&r.title===$('pickSubject').value)
+}
+function selection(){
+ for(const b of $('subjects').children)b.setAttribute('aria-pressed',String(b.dataset.id===$('pickSubject').value))
+ $('enroll').textContent=currentRequest()?'Открыть заявку':'Записаться'
+ $('lesson').elements.min.disabled=!!currentRequest()
+ if(currentRequest())$('lesson').elements.min.value=currentRequest().cost
+}
+$('pickSubject').onchange=selection
+function renderSubjects(){
+ if(!$('subjects').childElementCount){
+ const marks=['🎬','🐍','🎸','♟️','🏊','🇯🇵']
+ const colors=['#ded6ff','#ffd9e7','#c8f4e5','#ffebb3','#cbe3ff','#e1efb7']
+ S.subjects.forEach(t=>{
+ $('pickSubject').add(new Option(t,t))
+
+ })
+ $('subjects').innerHTML=S.subjects.slice(0,6).map((t,i)=>btn('pick',t,'<i aria-hidden="true" style="--tint:'+colors[i]+'">'+esc(marks[i])+'</i>'+esc(t),'subject')).join('')
+ }
+ selection()
+ const own=S.rooms.filter(r=>r.subject&&active(r)&&r.people[0]===S.me)
+ $('mineReq').innerHTML=own.length?'<h3>Мои заявки</h3>'+own.map(r=>box('<div><b>'+esc(r.title)+' · '+(r.cost?r.cost+' мин':'Взаимный обмен')+'</b><div class="m">'+({seek:'Ищем наставника',wait:'Наставник откликнулся',live:'Занятие подтверждено'})[r.status]+'</div></div>'+btn('open',r.id,r.status==='wait'?'Ответить':'Открыть','chip'))).join(''):''
+ $('wanted').innerHTML=S.requests.length?'<h3>Ищут наставника</h3>'+S.requests.map(r=>box('<div><b>'+esc(r.title)+' · '+(r.cost?r.cost+' мин':'Взаимный обмен')+'</b><div class="m">'+nameOf(r.owner)+'</div></div>'+btn('respond',r.id,'Могу помочь'))).join(''):''
+}
+let selectedTopic
+function paymentInfo(){
+ $('conditions').textContent=$('payment').value?'Участники увидят, чему ты хочешь научиться и что предлагаешь взамен. При взаимном обмене минуты не списываются.':'Заявка будет видна участникам. Минуты зарезервируются, когда ты подтвердишь отклик наставника.'
+}
+$('payment').onchange=paymentInfo
+function chooseTopic(id){
+ selectedTopic=S.catalog.find(o=>o.id===id)
+ $('bookTitle').textContent=selectedTopic.title
+ $('bookTime').textContent=selectedTopic.cat+' · '+selectedTopic.min+' мин'
+ const choices=S.give.filter(x=>x!==selectedTopic.teach)
+ $('payment').replaceChildren(...choices.map(x=>new Option(x,x)),new Option(selectedTopic.min+' минут с баланса',''))
+ if(choices.includes(selectedTopic.want))$('payment').value=selectedTopic.want
+ paymentInfo()
+ $('booking').showModal()
+}
+function feed(){
+ $('chips').innerHTML=['Все',...cats].map(c=>btn('cat',c,c,'chip'+(cat===c?' on':''))).join('')
+ const q=$('q').value.trim().toLowerCase()
+ function card(o){
+ if(o.icon){
+ const r=S.rooms.find(x=>active(x)&&x.key==='topic:'+S.me+':'+o.id)
+ const tint=({'IT':'#c6ebff','Творчество':'#ffdfec','Языки':'#ffe6b5','Спорт':'#c5f6df'})[o.cat]||'#e4ddff'
+ return '<article class="card topic"><div class="row"><div class="av" style="--tile:'+tint+'">'+esc(o.icon)+'</div><div><b>'+esc(o.title)+'</b><div class="m">'+esc(o.cat)+' · '+esc(o.teach)+'</div></div><span class="pill">'+o.min+' мин</span></div><div class="want">Вариант обмена · '+esc(o.detail||o.want)+'</div>'+(r?btn('open',r.id,'Моя заявка'):btn('topic',o.id,'Записаться'))+'</article>'
+ }
+ const own=o.owner===S.me,r=S.rooms.find(r=>active(r)&&r.cost&&r.key===S.me+o.id)
+ return box(`<div class="row"><div class="av">${['📚','🎓','🎨','💻','💬','🏅','✨'][cats.indexOf(o.cat)]||'✨'}</div><div><b>${esc(o.title)}</b><div class="m">${nameOf(o.owner)} · ${esc(o.cat)}</div></div><span class="pill">${o.min} мин</span></div><div class="want">${esc(o.teach)} ⇄ ${esc(o.want)}</div>`+(own?btn('remove',o.id,'Снять с публикации','chip'):r?btn('open',r.id,'К заявке'):btn('book',o.id,'Записаться за '+o.min+' мин')))
+ }
+ const score=o=>o.owner===S.me?-1:Number(S.learn.includes(o.teach))*2+Number(S.give.includes(o.want))
+ const all=[...S.catalog,...S.offers].sort((a,b)=>score(b)-score(a))
+ $('list').innerHTML=all.filter(o=>(cat==='Все'||cat===o.cat||(cat==='ЕГЭ/ОГЭ'&&(o.exam||/ЕГЭ|ОГЭ/.test(o.title))))&&[o.title,o.teach,o.want,o.detail,o.exam,o.owner?nameOf(o.owner):''].join(' ').toLowerCase().includes(q)).map(card).join('')||box('<h3>Совпадений нет</h3><p class="m">Измени запрос или категорию.</p>'+btn('new','','Предложить навык'))
+ $('mylist').innerHTML=S.offers.filter(o=>o.owner===S.me).map(card).join('')||empty('Здесь появятся твои предложения')
+}
+function matches(){
+ const pool=[...S.offers,...S.interests]
+ const mine=pool.filter(o=>o.owner===S.me)
+ const others=pool.filter(o=>o.owner!==S.me)
+ const goals=S.give.length
+ $('goals').innerHTML=box('<h3>Мои интересы</h3>'+(goals?'<div class="route"><div><small>Могу научить</small><strong>'+S.give.map(esc).join(', ')+'</strong></div>⇄<div><small>Хочу освоить</small><strong>'+S.learn.map(esc).join(', ')+'</strong></div></div>':'<p class="m">Отметь свои навыки и то, чему хочешь научиться. Мы подберём участников для обмена.</p>')+btn('edit','',goals?'Изменить интересы':'Выбрать интересы',goals?'chip':'btn'))
+
+ let groups=[[],[]],seen=new Set()
+ const add=list=>{
+ const key=list.map(o=>o.id).sort().join()
+ const signature=JSON.stringify(list.map(o=>[o.owner,o.teach,o.want]))
+ if(seen.has(signature)||new Set(list.map(o=>o.owner)).size!==list.length)return
+ seen.add(signature)
+ const r=S.rooms.find(r=>active(r)&&r.key===key)
+ const lines=list.map((o,i)=>(o.owner===S.me?'Ты':nameOf(o.owner))+' → '+(list[(i+1)%list.length].owner===S.me?'тебе':nameOf(list[(i+1)%list.length].owner))+' · <b>'+esc(o.teach)+'</b>').join('<br>')
+ groups[list.length-2].push(box(lines+'<p class="m">Обмен без списания минут</p>'+(r?btn('open',r.id,'К заявке'):btn('swap',list.map(o=>o.id),list.length===2?'Записаться на обмен':'Предложить цепочку'))))
+ }
+ const byWant=new Map()
+ for(const o of others){if(!byWant.has(o.want))byWant.set(o.want,[]);byWant.get(o.want).push(o)}
+ for(const a of mine)for(const b of byWant.get(a.teach)||[]){
+ if(b.teach===a.want)add([a,b])
+ for(const c of byWant.get(b.teach)||[])if(c.teach===a.want)add([a,b,c])
+ }
+ const noMatch=empty('Пока нет взаимных совпадений. Подбор обновится, когда появятся подходящие участники.')
+ $('direct').innerHTML=goals?(groups[0].length+groups[1].length?'<h3>Подходит тебе</h3>':'')+([...groups[0],...groups[1]].slice(0,3).join(''))+(groups[0].length+groups[1].length>3?btn('more','','Все обмены','chip'):''):''
+ $('chain').innerHTML='<p class="m">Мы сопоставляем интересы и опубликованные навыки. Занятие начнётся после согласия всех участников.</p>'+btn('edit','','Изменить интересы','chip')+groups.map((g,i)=>'<h3>'+['Прямой обмен','Цепочки из трёх'][i]+'</h3>'+(g.join('')||noMatch)).join('')
+}
+function chats(){
+ const el=$('chat'),r=S.rooms.find(r=>r.id===cur)
+ const label=r=>({seek:'Ищем наставника',wait:'Ожидает согласия',live:'Идёт обмен',cancel:'Отменено',done:'Завершено'})[r.status]
+ const title=r=>`<b>${esc(r.title)}</b><div class="m">${r.people.map(nameOf).join(' · ')}<br>${label(r)} · ${r.cost?r.cost+' мин':r.duration?r.duration+' мин · Взаимный обмен':'Без минут'}</div>`
+ if(!r){el.innerHTML='<h3>Заявки и чаты</h3>'+(S.rooms.map(r=>box(title(r)+btn('open',r.id,r.status==='wait'&&!r.yes.includes(S.me)?'Ответить':'Открыть'))).join('')||empty('Запишись на занятие или предложи обмен.'));return}
+ let h=btn('open','','← Все заявки','chip')+box(title(r)+(r.status==='seek'?'<p class="m">Заявка видна другим участникам. Когда кто-нибудь откликнется, здесь появится ответ. Минуты пока у тебя.</p>':'')+(r.status==='wait'?(r.yes.includes(S.me)?'<p>Ждём остальных участников</p>':btn('accept',cur,r.subject&&r.cost?'Подтвердить за '+r.cost+' мин':'Принять')):'')+(r.status==='live'?(r.finished.includes(S.me)?'<p>Ждём подтверждения остальных</p>':btn('finish',cur,'Занятие состоялось')):'')+(active(r)?btn('cancel',cur,'Отменить заявку','chip'):''))
+ h+=S.messages.map(m=>`<div class="msg ${m.sender===S.me?'me':''}"><small>${nameOf(m.sender)} · ${new Date(m.time).toLocaleString('ru-RU')}</small>${esc(m.body)}</div>`).join('')
+ if(r.status==='live')h+=['Сегодня в 18:00?','Завтра после уроков?'].map(t=>btn('quick',t,t,'chip')).join('')+'<form class="row" id="send"><input id="mi" required maxlength="600" placeholder="Сообщение…"><button class="btn">Отправить</button></form>'
+ h+=r.people.filter(k=>k!==S.me).map(k=>btn('block',k,(S.blocked.includes(k)?'Разблокировать ':'Заблокировать ')+nameOf(k),'chip')).join('')
+ const draft=$('mi')?.value,focus=document.activeElement===$('mi')
+ const last=el.dataset.last
+ el.dataset.last=String(S.messages.at(-1)?.id||'')
+ el.innerHTML=h
+ if(last!==el.dataset.last)enter([...el.querySelectorAll('.msg')].slice(-1))
+ if($('mi')&&draft)$('mi').value=draft
+ if(focus)$('mi')?.focus()
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+function enter(nodes){
+ if(reduce.matches)return
+ Array.from(nodes).slice(0,8).forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:320,delay:i*42,fill:'backwards',easing:'ease-out'}))
+}
+function render(){
+ $('heading').textContent=({feed:'Обмен знаниями',mine:'Мой профиль',chat:'Заявки и чаты',how:'Как это работает',chain:'Обмен навыками'})[tab]
+ if(!reduce.matches&&$('bal').textContent!==String(S.bal))$('bal').animate([{transform:'scale(.8)'},{transform:'scale(1.15)',color:'#d5ff86'},{transform:'scale(1)'}],{duration:480})
+ $('bal').textContent=S.bal
+ document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('on',tab===t.dataset.t);t.setAttribute('aria-pressed',String(tab===t.dataset.t));$(t.dataset.t).hidden=tab!==t.dataset.t})
+ const u=S.users.find(u=>u.k===S.me),t=u.taught,l=t<30?'🌱 Новичок':t<90?'🔥 Наставник':t<180?'⚡ Мастер':'👑 Легенда'
+ $('prof').innerHTML=box('<b>'+nameOf(S.me)+' · '+l+'</b><p>Преподано '+t+' мин</p>'+btn('edit','','Изменить профиль','chip')+btn('open','','Заявки и чаты','chip'))
+ const league=new Map()
+ for(const p of S.users)if(p.cls!=='—')league.set(p.cls,(league.get(p.cls)||0)+p.taught)
+ $('extra').innerHTML='<h3>Лига классов</h3>'+box([...league].sort((a,b)=>b[1]-a[1]).map(([c,n])=>'<div class="lb">'+esc(c)+'<span>'+n+' мин</span></div>').join('')||'Добавь класс в профиле')+(t?'<h3>Сертификат наставника</h3><div class="cert">СкиллСвоп<b>'+nameOf(S.me)+'</b>'+t+' мин наставничества · '+l+'</div>'+btn('print','','Распечатать'):'')+S.blocked.map(k=>btn('block',k,'Разблокировать '+nameOf(k),'chip')).join('')
+ renderSubjects();feed();if(tab==='chain'||tab==='feed')matches();if(tab==='chat')chats()
+}
+let signedOut=false,mode='register'
+function setMode(m){
+ mode=m
+ const reg=mode==='register'
+ $('authTitle').textContent=reg?'Создай аккаунт':'С возвращением!'
+ $('authSubmit').textContent=reg?'Зарегистрироваться →':'Войти →'
+ $('toggleMode').textContent=reg?'Уже есть аккаунт? Войти':'Создать новый аккаунт'
+ $('remember').hidden=!reg;$('authError').textContent=''
+ $('pass').autocomplete=reg?'new-password':'current-password'
+}
+async function account(op){
+ if(busy)return
+ busy=true;$('authSubmit').disabled=true;$('authError').textContent=''
+ try{
+ const data=op==='logout'?{}:Object.fromEntries(new FormData($('join')))
+ const res=await fetch('/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...data})})
+ const v=await res.json()
+ if(!res.ok)throw Error(v.error||'Повтори попытку')
+ $('pass').value=''
+ if(op==='logout'){location.replace('/?login=1');return}
+ history.replaceState(null,'','/')
+ signedOut=false;$('setup').hidden=true
+ await read()
+ if(signedOut)throw Error('Не удалось сохранить вход. Разреши cookie для этого сайта.')
+ }catch(err){if(op==='logout')toast('Не удалось выйти. Попробуй ещё раз.');else $('authError').textContent=err.message}
+ finally{busy=false;$('authSubmit').disabled=false}
+}
+if(location.search.includes('login=1'))setMode('login')
+function inviteLink(){return location.origin+'/'}
+function showInvitation(){
+ $('joinUrl').value=inviteLink()
+ $('shareLink').hidden=!navigator.share
+}
+async function sendInvitation(share){
+ const url=inviteLink()
+ try{
+ if(share&&navigator.share)await navigator.share({title:'СкиллСвоп',text:'Давай обменяемся навыками в СкиллСвопе!',url})
+ else{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}
+ }catch(err){
+ if(err.name==='AbortError')return
+ $('joinUrl').focus();$('joinUrl').select();toast('Скопируй выделенную ссылку')
+ }
+}
+async function request(op,data={}){
+ const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...data})})
+ if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Обнови страницу и войди снова')
+ const v=await res.json()
+ if(v.login){
+ if(S){location.replace('/?login=1');return null}
+ signedOut=true;S=null;main.hidden=true;$('notice').textContent=''
+ $('invite').hidden=true;$('profile').hidden=true;$('join').hidden=false;$('setup').hidden=false
+ if($('booking').open)$('booking').close()
+ return null
+ }
+ if(!res.ok)throw Error(v.error)
+ return v
+}
+async function read(){
+ const n=++seq,x=await request('read',{room:cur})
+ if(!x||seq!==n)return
+ $('notice').textContent=''
+ if(S&&x.me!==S.me){location.reload();return}
+ $('join').hidden=true;$('profile').hidden=false
+ if(x.setup){$('setup').hidden=false;$('back').hidden=true;return}
+ const changed=JSON.stringify(x)!==JSON.stringify(S)
+ S=x;$('invite').hidden=false;showInvitation();if(!$('setup').hidden&&S.give.length)return;main.hidden=false
+ if(changed||busy)render()
+}
+function error(e){$('notice').textContent=e.message||'Нет связи';toast('Проверь соединение и повтори попытку')}
+async function act(op,data){
+ if(busy)return
+ busy=true;seq++
+ try{
+ const v=await request(op,data);if(!v)return
+ if(op==='profile'){$('setup').hidden=true;tab='feed';cur='';scrollTo(0,0)}
+ if(op==='add'){$('offer').reset();tab='feed';cat='Все';$('q').value='';scrollTo(0,0)}
+ if(op==='send'&&$('mi'))$('mi').value=''
+ if(v.opened){S.messages=[];cur=v.opened;tab='chat';scrollTo(0,0)}
+ await read()
+ if(op==='profile'||op==='add')enter($('list').children)
+ if(!reduce.matches&&(op==='add'||op==='finish'||op==='profile')) {
+ for(let i=0;i<20;i++){
+ const bit=document.createElement('i')
+ bit.style.cssText='position:fixed;z-index:10;pointer-events:none;left:50%;top:32%;width:8px;height:13px;border-radius:3px;background:'+['#ff97c6','#ffc742','#8160ff','#64dbb2'][i%4]
+ document.body.append(bit)
+ const x=(Math.random()-.5)*Math.min(innerWidth,600)
+ bit.animate([{transform:'scale(.3)'},{transform:'translate('+x+'px,-'+(20+Math.random()*110)+'px) rotate(170deg)',offset:.38},{transform:'translate('+x*1.25+'px,180px) rotate(520deg)',opacity:0}],{duration:850+Math.random()*400,easing:'ease-out'}).onfinish=()=>bit.remove()
+ }}
+ if(op!=='send')toast(op==='respond'?'Отклик отправлен':v.opened?'Заявка отправлена':'Готово')
+ }catch(e){toast(e.message)}finally{busy=false}
+}
+document.addEventListener('submit',e=>{
+ e.preventDefault()
+ if(e.target.id==='join')return account(mode)
+ if(e.target.id==='send')return act('send',{id:cur,body:$('mi').value})
+ const data=Object.fromEntries(new FormData(e.target))
+ if(e.target.id==='bookForm'){const id=selectedTopic.id;$('booking').close();return act('topic',{id,exchange:data.exchange})}
+ if(e.target.id==='profile'){
+ if(!choices.give.length||!choices.learn.length)return toast('Выбери хотя бы по одному навыку в каждом списке')
+ Object.assign(data,choices)
+ }
+ if(data.min)data.min=Number(data.min)
+ if(e.target.id==='lesson'){
+ const r=currentRequest()
+ if(r){tab='chat';cur=r.id;S.messages=[];render();scrollTo(0,0);read().catch(error);return}
+ return act('subject',data)
+ }
+ act(e.target.id==='profile'?'profile':'add',data)
+})
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||busy)return
+ const {op,id,t}=b.dataset
+ if(b.id==='toggleMode')return setMode(mode==='register'?'login':'register')
+ if(op==='logout')return account('logout')
+ if(b.id==='tg'){const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'||(!d.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches)?'light':'dark';try{localStorage.theme=d.dataset.theme}catch{};return}
+ if(b.id==='back'){$('setup').hidden=true;main.hidden=false;return}
+ if(op==='untag'){const [k,i]=id.split('-');choices[k].splice(Number(i),1);drawChoices();return}
+ if(!S)return
+ if(op==='more')return document.querySelector('[data-t="chain"]').click()
+ if(b.id==='invite'){
+ tab='mine';cur='';render();$('inviteBox').scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});return
+ }
+ if(b.id==='copyLink'||b.id==='shareLink')return sendInvitation(b.id==='shareLink')
+ if(t||op==='new'||op==='open'){
+ tab=t||(op==='new'?'mine':'chat');cur=op==='open'?id:''
+ S.messages=[];render();enter($(tab).querySelectorAll('.card'));scrollTo(0,0);if(op==='new'){
+ if(S.give.length){$('offer').elements.teach.value=S.give[0];$('offer').elements.want.value=S.learn[0]}
+ $('offer').scrollIntoView()
+ };read().catch(error);return}
+ if(op==='edit'){
+ choices={give:[...S.give],learn:[...S.learn]};drawChoices()
+ $('profileTitle').textContent='Твой профиль';$('perk').hidden=true;$('saveLabel').textContent='Сохранить'
+ const u=S.users.find(x=>x.k===S.me)
+ for(let k of ['name','cls'])$('profile').elements[k].value=u[k]==='—'?'':u[k]
+ $('back').hidden=false;$('setup').hidden=false;main.hidden=true;scrollTo(0,0);return}
+ if(op==='topic')return chooseTopic(id)
+ if(op==='close')return $('booking').close()
+ if(op==='pick'){$('pickSubject').value=id;selection();return}
+ if(op==='cat'){cat=id;feed();enter($("list").children);return}
+ if(op==='quick'){$('mi').value=id;$('mi').focus();return}
+ if(op==='print')return print()
+ if(!op)return
+ if(['cancel','finish','remove','block'].includes(op)&&!confirm(b.textContent+'?'+(op==='block'&&!S.blocked.includes(id)?' Общие активные заявки будут отменены.':'')))return
+ act(op,{id:['book','swap'].includes(op)?id.split(','):id})
+})
+$('q').oninput=feed
+try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}
+read().catch(error)
+setInterval(()=>{if(!signedOut&&!busy&&!document.hidden&&$('setup').hidden)read().catch(error)},6500)
+</script></body></html>
