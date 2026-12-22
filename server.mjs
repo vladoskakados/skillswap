@@ -20,7 +20,7 @@ async function postgres(connectionString){
    const pool=new Pool({connectionString:url.href,max:5,ssl:{ca,rejectUnauthorized:true},connectionTimeoutMillis:10000})
    pool.on('error',e=>console.error('Pool error',e.code))
    try{await pool.query('SELECT 1');return pool}
-   catch(e){await pool.end();if(!/tenant or user not found|tenant not found/i.test(e.message))throw e}
+   catch(e){await pool.end();if(!/tenant.*not found/i.test(e.message))throw e}
  }
  throw Error('Supabase project not found on regional pooler')
 }
