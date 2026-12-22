@@ -1,5 +1,7 @@
 export async function connect(client){
- for(const ddl of [
+ if(process.env.SKILLSWAP_SCHEMA_READY==='1'){
+   await client.query('SELECT 1 FROM skillswap.accounts LIMIT 0')
+ }else for(const ddl of [
  'CREATE SCHEMA IF NOT EXISTS skillswap',
  'REVOKE ALL ON SCHEMA skillswap FROM PUBLIC',
  'CREATE TABLE IF NOT EXISTS skillswap.accounts(login text primary key,uid text unique not null,salt text not null,digest text not null)',
