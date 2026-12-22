@@ -1,118 +1,5 @@
 import {identity,allowed} from "./auth.mjs"
-const catalog=[
- {
-  "id": "topic1",
-  "icon": "🎬",
-  "title": "Монтаж коротких видео",
-  "cat": "Творчество",
-  "min": 30,
-  "teach": "Монтаж",
-  "want": "Геометрия",
-  "detail": "Алгебра: квадратные уравнения"
- },
- {
-  "id": "topic2",
-  "icon": "🐍",
-  "title": "Основы Python с нуля",
-  "cat": "IT",
-  "min": 45,
-  "teach": "Python",
-  "want": "Английский",
-  "detail": "Английский для собеседований"
- },
- {
-  "id": "topic3",
-  "icon": "🎸",
-  "title": "Три аккорда на гитаре",
-  "cat": "Творчество",
-  "min": 30,
-  "teach": "Гитара",
-  "want": "Рисование",
-  "detail": "Рисование в Procreate"
- },
- {
-  "id": "topic4",
-  "icon": "🇬🇧",
-  "title": "Разговорный английский",
-  "cat": "Языки",
-  "min": 30,
-  "teach": "Английский",
-  "want": "Шахматы",
-  "detail": "Игра в шахматы"
- },
- {
-  "id": "topic5",
-  "icon": "📐",
-  "title": "Геометрия для ЕГЭ",
-  "cat": "Учёба",
-  "min": 60,
-  "teach": "Геометрия",
-  "want": "Фото",
-  "detail": "Фотография и обработка"
- },
- {
-  "id": "topic6",
-  "icon": "🏊",
-  "title": "Техника плавания кролем",
-  "cat": "Спорт",
-  "min": 45,
-  "teach": "Плавание",
-  "want": "Гитара",
-  "detail": "Верстка сайта"
- },
- {
-  "id": "topic7",
-  "icon": "♟️",
-  "title": "Шахматные дебюты",
-  "cat": "Учёба",
-  "min": 30,
-  "teach": "Шахматы",
-  "want": "Биты",
-  "detail": "Битмейкинг"
- },
- {
-  "id": "topic8",
-  "icon": "🇯🇵",
-  "title": "Хирагана за один вечер",
-  "cat": "Языки",
-  "min": 30,
-  "teach": "Японский",
-  "want": "Монтаж",
-  "detail": "Подготовка к ОГЭ по химии"
- },
- {
-  "id": "topic9",
-  "icon": "📖",
-  "title": "Сочинение ЕГЭ по русскому",
-  "cat": "Учёба",
-  "min": 45,
-  "teach": "Русский язык",
-  "want": "Математика",
-  "detail": ""
- },
- {
-  "id": "topic10",
-  "exam": "ЕГЭ",
-  "icon": "🧮",
-  "title": "Профильная математика: задачи 1–12",
-  "cat": "Учёба",
-  "min": 60,
-  "teach": "Математика",
-  "want": "Русский язык",
-  "detail": ""
- },
- {
-  "id": "topic11",
-  "icon": "⚗️",
-  "title": "Химия ОГЭ: расчётные задачи",
-  "cat": "Учёба",
-  "min": 30,
-  "teach": "Химия",
-  "want": "Английский",
-  "detail": ""
- }
-]
-const subjects=[...new Set(["Монтаж","Python","Гитара","Шахматы","Плавание","Японский","Рисование","Фото","Биты","Дизайн","Музыка","Программирование","Спорт","Верстка сайта",...catalog.map(o=>o.detail).filter(Boolean),..."Математика,Русский язык,Английский,Физика,Информатика,Химия,Биология,История,Литература,Геометрия,Алгебра,География,Обществознание,Немецкий язык,Французский язык,Окружающий мир".split(",")])]
+const subjects=[...new Set(["Монтаж","Python","Гитара","Шахматы","Плавание","Японский","Рисование","Фото","Биты","Дизайн","Музыка","Программирование","Спорт","Верстка сайта","Монтаж коротких видео", "Основы Python с нуля", "Три аккорда на гитаре", "Разговорный английский", "Геометрия для ЕГЭ", "Техника плавания кролем", "Шахматные дебюты", "Хирагана за один вечер", "Сочинение ЕГЭ по русскому", "Профильная математика: задачи 1–12", "Химия ОГЭ: расчётные задачи", "Алгебра: квадратные уравнения", "Английский для собеседований", "Рисование в Procreate", "Игра в шахматы", "Фотография и обработка", "Верстка сайта", "Битмейкинг", "Подготовка к ОГЭ по химии",..."Математика,Русский язык,Английский,Физика,Информатика,Химия,Биология,История,Литература,Геометрия,Алгебра,География,Обществознание,Немецкий язык,Французский язык,Окружающий мир".split(",")])]
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}})
 function check(ok,msg="Действие недоступно. Обнови страницу."){if(!ok)throw new RangeError(msg)}
 function field(s,n){check(typeof s==="string"&&s.trim()&&s.length<=n,"Проверь заполнение полей");return s.trim()}
@@ -152,16 +39,7 @@ export async function api(req,db){
  const chat=myRooms().find(r=>r.id===room)
  const messages=chat?(await db.prepare("SELECT * FROM skillswap.messages WHERE room=? ORDER BY id DESC LIMIT 100").bind(room).all()).results.reverse():[]
  const requests=rooms.filter(r=>r.status==="seek"&&r.people[0]!==me.k&&visible(user(r.people[0]))).map(({id,title,cost,people})=>({id,title,cost,owner:people[0]}))
- return reply({catalog,give:me.give||[],learn:me.learn||[],interests:interests.filter(o=>visible(user(o.owner))),subjects,requests,me:me.k,bal:me.bal,blocked:me.blocked,users:users.map(({k,name,cls,taught})=>({k,name,cls,taught})),offers:offers.filter(o=>visible(user(o.owner))),rooms:myRooms(),messages})
- }else if(op==="topic"){
- const item=catalog.find(o=>o.id===id)
- check(item,"Выбери занятие из каталога")
- const key="topic:"+me.k+":"+item.id
- check(!rooms.some(r=>active(r)&&r.key===key),"У тебя уже есть заявка на это занятие")
- if(exchange)check(me.give?.includes(exchange)&&exchange!==item.teach,"Выбери навык из своего профиля")
- opened=uuid()
- const label=item.title+(exchange?" ⇄ "+exchange:"")
- rooms.unshift({id:opened,people:[me.k],key,cost:exchange?0:item.min,title:label,duration:item.min,subject:true,status:"seek",yes:[],finished:[]})
+ return reply({give:me.give||[],learn:me.learn||[],interests:interests.filter(o=>visible(user(o.owner))),subjects,requests,me:me.k,bal:me.bal,blocked:me.blocked,users:users.map(({k,name,cls,taught})=>({k,name,cls,taught})),offers:offers.filter(o=>user(o.owner)&&visible(user(o.owner))),rooms:myRooms(),messages})
  }else if(op==="subject"){
  const subject=field(title,64)
  check([15,30,45,60].includes(min)&&subjects.includes(subject),"Выбери предмет и длительность")

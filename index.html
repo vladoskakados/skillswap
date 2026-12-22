@@ -129,17 +129,7 @@ header{height:68px}.brand{font-size:21px}.logo,.tg{width:39px;height:39px;border
 #other summary{color:var(--ink)}
 @media(max-width:780px){#setup .poster{gap:0}#profile{padding:20px 14px}.route strong{font-size:16px}#other{padding:14px}#other #subjects button{flex-direction:column;text-align:center;padding:8px 0}}
 
-#list .topic{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-#list .topic .row{width:100%}
-#list .topic .want{margin:0;width:100%;font-size:14px}
-#list .topic .btn{margin-top:auto}
-#list .topic .av{background:var(--tile);font-size:25px}
-#booking{border:1px solid var(--line);border-radius:24px;padding:24px;background:var(--card);color:var(--text);width:min(440px,93vw);box-shadow:var(--shadow)}
-#booking[open]{animation:arrive .22s both}
-#booking::backdrop{background:#15102380;backdrop-filter:blur(4px)}
-#booking h3{margin-top:0}
-#payment{margin-bottom:14px}
-@media(max-width:420px){#list .row{flex-wrap:wrap}#list .row>div:nth-child(2){flex:1;min-width:125px}#list .topic .btn{width:100%}}
+@media(max-width:420px){#list .row{flex-wrap:wrap}#list .row>div:nth-child(2){flex:1;min-width:125px}}
 
 #join{align-self:center;padding:clamp(20px,4vw,48px)}
 #join p{margin:18px 0;line-height:1.55}
@@ -198,19 +188,11 @@ header{gap:8px}
   <div id="feed">
     <div id="goals"></div><div id="direct"></div>
     <div id="mineReq"></div><div id="wanted"></div>
-    <h3>Каталог занятий</h3>
+    <h3>Занятия участников</h3>
     <input id="q" type="search" placeholder="Поиск по навыку или имени">
     <div class="chips" id="chips"></div>
     <div id="list"></div>
-<dialog id="booking" aria-labelledby="bookTitle">
-<h3 id="bookTitle"></h3>
-<p class="m" id="bookTime"></p>
-<form id="bookForm">
-<label>Что предложишь взамен?<select name="exchange" id="payment"></select></label>
-<p class="m" id="conditions"></p>
-<button class="btn">Оставить заявку</button>
-<button type="button" class="chip" data-op="close">Отмена</button>
-</form></dialog><details id="other"><summary>Выбрать другую тему или длительность</summary>    <form class="card" id="lesson">
+<details id="other"><summary>Найти наставника по теме</summary>    <form class="card" id="lesson">
 
       <p class="m">Выбери тему и длительность. Когда наставник откликнется, подтверди занятие в чатах. Только тогда мы зарезервируем минуты.</p>
       <div id="subjects" role="group" aria-label="Быстрый выбор темы"></div>
@@ -350,36 +332,15 @@ function renderSubjects(){
  $('mineReq').innerHTML=own.length?'<h3>Мои заявки</h3>'+own.map(r=>box('<div><b>'+esc(r.title)+' · '+(r.cost?r.cost+' мин':'Взаимный обмен')+'</b><div class="m">'+({seek:'Ищем наставника',wait:'Наставник откликнулся',live:'Занятие подтверждено'})[r.status]+'</div></div>'+btn('open',r.id,r.status==='wait'?'Ответить':'Открыть','chip'))).join(''):''
  $('wanted').innerHTML=S.requests.length?'<h3>Ищут наставника</h3>'+S.requests.map(r=>box('<div><b>'+esc(r.title)+' · '+(r.cost?r.cost+' мин':'Взаимный обмен')+'</b><div class="m">'+nameOf(r.owner)+'</div></div>'+btn('respond',r.id,'Могу помочь'))).join(''):''
 }
-let selectedTopic
-function paymentInfo(){
- $('conditions').textContent=$('payment').value?'Участники увидят, чему ты хочешь научиться и что предлагаешь взамен. При взаимном обмене минуты не списываются.':'Заявка будет видна участникам. Минуты зарезервируются, когда ты подтвердишь отклик наставника.'
-}
-$('payment').onchange=paymentInfo
-function chooseTopic(id){
- selectedTopic=S.catalog.find(o=>o.id===id)
- $('bookTitle').textContent=selectedTopic.title
- $('bookTime').textContent=selectedTopic.cat+' · '+selectedTopic.min+' мин'
- const choices=S.give.filter(x=>x!==selectedTopic.teach)
- $('payment').replaceChildren(...choices.map(x=>new Option(x,x)),new Option(selectedTopic.min+' минут с баланса',''))
- if(choices.includes(selectedTopic.want))$('payment').value=selectedTopic.want
- paymentInfo()
- $('booking').showModal()
-}
 function feed(){
  $('chips').innerHTML=['Все',...cats].map(c=>btn('cat',c,c,'chip'+(cat===c?' on':''))).join('')
  const q=$('q').value.trim().toLowerCase()
  function card(o){
- if(o.icon){
- const r=S.rooms.find(x=>active(x)&&x.key==='topic:'+S.me+':'+o.id)
- const tint=({'IT':'#c6ebff','Творчество':'#ffdfec','Языки':'#ffe6b5','Спорт':'#c5f6df'})[o.cat]||'#e4ddff'
- return '<article class="card topic"><div class="row"><div class="av" style="--tile:'+tint+'">'+esc(o.icon)+'</div><div><b>'+esc(o.title)+'</b><div class="m">'+esc(o.cat)+' · '+esc(o.teach)+'</div></div><span class="pill">'+o.min+' мин</span></div><div class="want">Вариант обмена · '+esc(o.detail||o.want)+'</div>'+(r?btn('open',r.id,'Моя заявка'):btn('topic',o.id,'Записаться'))+'</article>'
- }
  const own=o.owner===S.me,r=S.rooms.find(r=>active(r)&&r.cost&&r.key===S.me+o.id)
  return box(`<div class="row"><div class="av">${['📚','🎓','🎨','💻','💬','🏅','✨'][cats.indexOf(o.cat)]||'✨'}</div><div><b>${esc(o.title)}</b><div class="m">${nameOf(o.owner)} · ${esc(o.cat)}</div></div><span class="pill">${o.min} мин</span></div><div class="want">${esc(o.teach)} ⇄ ${esc(o.want)}</div>`+(own?btn('remove',o.id,'Снять с публикации','chip'):r?btn('open',r.id,'К заявке'):btn('book',o.id,'Записаться за '+o.min+' мин')))
  }
- const score=o=>o.owner===S.me?-1:Number(S.learn.includes(o.teach))*2+Number(S.give.includes(o.want))
- const all=[...S.catalog,...S.offers].sort((a,b)=>score(b)-score(a))
- $('list').innerHTML=all.filter(o=>(cat==='Все'||cat===o.cat||(cat==='ЕГЭ/ОГЭ'&&(o.exam||/ЕГЭ|ОГЭ/.test(o.title))))&&[o.title,o.teach,o.want,o.detail,o.exam,o.owner?nameOf(o.owner):''].join(' ').toLowerCase().includes(q)).map(card).join('')||box('<h3>Совпадений нет</h3><p class="m">Измени запрос или категорию.</p>'+btn('new','','Предложить навык'))
+ $('q').hidden=$('chips').hidden=!S.offers.length
+ $('list').innerHTML=!S.offers.length?box('<h3>Занятий пока нет</h3><p class="m">Расскажи, чему можешь научить, и твоё занятие появится здесь.</p>'+btn('new','','Предложить занятие')):S.offers.filter(o=>(cat==='Все'||cat===o.cat||(cat==='ЕГЭ/ОГЭ'&&(o.exam||/ЕГЭ|ОГЭ/.test(o.title))))&&[o.title,o.teach,o.want,o.detail,o.exam,o.owner?nameOf(o.owner):''].join(' ').toLowerCase().includes(q)).map(card).join('')||box('<h3>Совпадений нет</h3><p class="m">Измени запрос или категорию.</p>'+btn('new','','Предложить навык'))
  $('mylist').innerHTML=S.offers.filter(o=>o.owner===S.me).map(card).join('')||empty('Здесь появятся твои предложения')
 }
 function matches(){
@@ -494,7 +455,6 @@ async function request(op,data={}){
  if(S){location.replace('/?login=1');return null}
  signedOut=true;S=null;main.hidden=true;$('notice').textContent=''
  $('invite').hidden=true;$('profile').hidden=true;$('join').hidden=false;$('setup').hidden=false
- if($('booking').open)$('booking').close()
  return null
  }
  if(!res.ok)throw Error(v.error)
@@ -539,7 +499,6 @@ document.addEventListener('submit',e=>{
  if(e.target.id==='join')return account(mode)
  if(e.target.id==='send')return act('send',{id:cur,body:$('mi').value})
  const data=Object.fromEntries(new FormData(e.target))
- if(e.target.id==='bookForm'){const id=selectedTopic.id;$('booking').close();return act('topic',{id,exchange:data.exchange})}
  if(e.target.id==='profile'){
  if(!choices.give.length||!choices.learn.length)return toast('Выбери хотя бы по одному навыку в каждом списке')
  Object.assign(data,choices)
@@ -578,8 +537,6 @@ document.addEventListener('click',e=>{
  const u=S.users.find(x=>x.k===S.me)
  for(let k of ['name','cls'])$('profile').elements[k].value=u[k]==='—'?'':u[k]
  $('back').hidden=false;$('setup').hidden=false;main.hidden=true;scrollTo(0,0);return}
- if(op==='topic')return chooseTopic(id)
- if(op==='close')return $('booking').close()
  if(op==='pick'){$('pickSubject').value=id;selection();return}
  if(op==='cat'){cat=id;feed();enter($("list").children);return}
  if(op==='quick'){$('mi').value=id;$('mi').focus();return}

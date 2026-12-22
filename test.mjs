@@ -115,29 +115,20 @@ for(const [second,expected] of [['Гитара','Записаться на об�
 }
 console.log("Matching UI OK")
 const inventory=await call('E')
-assert.equal(inventory.catalog.length,11)
-for(const topic of inventory.catalog){
- const entry=await call('E','topic',{id:topic.id})
- const rec=(await call('E')).rooms.find(r=>r.id===entry.opened)
- assert.equal(rec.title,topic.title)
- assert.equal(rec.cost,topic.min)
- await call('E','cancel',{id:entry.opened})
-}
-const ticket2=await call('E','topic',{id:'topic1',exchange:'Гитара'})
+assert.equal(inventory.catalog,undefined)
 await call('E','topic',{id:'topic1'},false)
-await call('F','respond',{id:ticket2.opened})
-await call('E','accept',{id:ticket2.opened})
-for(const uid of ['E','F']){
- await call(uid,'finish',{id:ticket2.opened})
- assert.equal((await call(uid)).bal,60)
-}
 const els={chips:{},q:{value:''},list:{},mylist:{}}
-const sandbox={S:inventory,$:id=>els[id],btn:(op,id,text)=>text,esc:String,empty:String,box:String,active:()=>false,nameOf:String,cat:'Все',cats:[]}
+const sandbox={S:{...inventory,offers:[]},$:id=>els[id],btn:(op,id,text)=>text,esc:String,empty:String,box:String,active:()=>false,nameOf:String,cat:'Все',cats:[]}
 const feedJS=page.slice(page.indexOf('function feed()'),page.indexOf('function matches()'))
 vm.runInNewContext(feedJS+';feed()',sandbox)
-for(const t of inventory.catalog)assert.ok(els.list.innerHTML.includes(t.title))
-sandbox.cat='ЕГЭ/ОГЭ'
+assert.ok(els.list.innerHTML.includes('Занятий пока нет'))
+assert.ok(!els.list.innerHTML.includes('Монтаж коротких видео'))
+const real=await add('F','Гитара','Шахматы')
+sandbox.S=await call('E')
 vm.runInNewContext('feed()',sandbox)
-assert.equal(els.list.innerHTML.split('<article').length-1,4)
-console.log("11 catalog listings, filters, bookings and exchange OK")
+assert.ok(els.list.innerHTML.includes('Гитара'))
+assert.equal(sandbox.S.offers[0].id,real)
+await call('F','remove',{id:real})
+assert.ok(!(await call('E')).offers.some(o=>o.id===real))
+console.log("Only user-created offers OK")
 await sql.close()
