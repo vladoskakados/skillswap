@@ -72,7 +72,7 @@ export async function api(req,db){
  check(me.bal>=cost,"Недостаточно минут")
  me.bal-=cost
  opened=uuid()
- rooms.unshift({id:opened,people,key,cost,title:cost?list[0].title:list.map(o=>user(o.owner).name+" → "+o.teach).join(" · "),status:"wait",yes:[me.k],finished:[]})
+ rooms.unshift({id:opened,people,key,cost,title:cost?list[0].title:list.map((o,i)=>user(o.owner).name+" → "+user(people[(i+1)%people.length]).name+" («"+o.teach+"»)").join(" · "),status:"wait",yes:[me.k],finished:[]})
  }else{
  const cancel=r=>{if(!r.subject||r.status==="live")user(r.people[0]).bal+=r.cost;r.status="cancel"}
  if(op==="block"){

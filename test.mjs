@@ -104,7 +104,7 @@ console.log("Direct and three-person profile matching OK")
 import vm from 'node:vm'
 const page=readFileSync('index.html','utf8')
 const matching=page.slice(page.indexOf('function matches()'),page.indexOf('function chats()'))
-for(const [second,expected] of [['Гитара','Записаться на обмен'],['Физика','Предложить цепочку']]){
+for(const [second,expected] of [['Гитара','Начать обмен без минут'],['Физика','Запустить цепочку']]){
  const elements={goals:{},chain:{},direct:{}}
  const S={me:1,give:['Гитара'],learn:['Английский'],rooms:[],offers:[],interests:[
  {id:'a',owner:1,teach:'Гитара',want:'Английский'},
@@ -112,6 +112,14 @@ for(const [second,expected] of [['Гитара','Записаться на об�
  {id:'c',owner:3,teach:'Физика',want:'Гитара'}]}
  vm.runInNewContext(matching+';matches()', {S,$:id=>elements[id],btn:(op,id,text)=>text,esc:String,box:String,empty:String,nameOf:String})
  assert.ok(elements.direct.innerHTML.includes(expected))
+ assert.ok(elements.chain.innerHTML.includes(expected))
+ if(second==='Физика'){
+  assert.ok(elements.chain.innerHTML.includes('Ты → 3 · <b>Гитара</b><br>3 → 2 · <b>Физика</b><br>2 → тебе · <b>Английский</b>'))
+  S.interests[2].owner=2
+  S.offers=[{id:'old',owner:1,teach:'Физика',want:'Английский'}]
+  vm.runInNewContext(matching+';matches()', {S,$:id=>elements[id],btn:(op,id,text)=>text,esc:String,box:String,empty:String,nameOf:String})
+  assert.equal(elements.direct.innerHTML,'')
+ }
 }
 console.log("Matching UI OK")
 const inventory=await call('E')
